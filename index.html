@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsive Futuristic 3D Calculator</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow-x:hidden;
+    background:#050816;
+    padding:20px;
+}
+
+/* PARTICLES */
+.star{
+    position:fixed;
+    width:2px;
+    height:2px;
+    background:white;
+    border-radius:50%;
+    opacity:.7;
+    animation:twinkle 3s infinite;
+    pointer-events:none;
+}
+
+@keyframes twinkle{
+    50%{
+        opacity:.2;
+    }
+}
+
+/* SCENE */
+.scene{
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    perspective:1500px;
+}
+
+.calculator{
+    position:relative;
+    width:min(100%,360px);
+
+    padding:20px;
+    border-radius:30px;
+
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(20px);
+
+    border:1px solid rgba(255,255,255,.15);
+
+    transform-style:preserve-3d;
+
+    box-shadow:
+        0 0 30px rgba(0,255,255,.3),
+        0 0 80px rgba(138,43,226,.2);
+
+    animation:float 5s ease-in-out infinite;
+}
+
+@keyframes float{
+    0%,100%{
+        transform:translateY(0px);
+    }
+    50%{
+        transform:translateY(-12px);
+    }
+}
+
+.glow{
+    position:absolute;
+    inset:-20px;
+    z-index:-1;
+    filter:blur(60px);
+
+    background:
+    linear-gradient(
+    45deg,
+    #00ffff,
+    #ff00ff,
+    #00ff99,
+    #00ffff);
+
+    animation:spin 8s linear infinite;
+}
+
+@keyframes spin{
+    from{
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+/* DISPLAY */
+.display-box{
+    margin-bottom:18px;
+}
+
+.history{
+    min-height:25px;
+    color:#9ca3af;
+    text-align:right;
+    padding-right:10px;
+    font-size:14px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+#display{
+    width:100%;
+    height:clamp(70px,12vw,90px);
+
+    border:none;
+    outline:none;
+
+    background:rgba(255,255,255,.08);
+
+    border-radius:18px;
+
+    color:white;
+
+    font-size:clamp(1.4rem,4vw,2rem);
+
+    text-align:right;
+
+    padding:15px;
+
+    box-shadow:
+    inset 5px 5px 15px rgba(0,0,0,.3),
+    inset -2px -2px 5px rgba(255,255,255,.05);
+}
+
+/* BUTTONS */
+.keys{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+}
+
+button{
+    height:clamp(50px,10vw,65px);
+
+    border:none;
+    border-radius:16px;
+
+    color:white;
+
+    font-size:clamp(.9rem,2.5vw,1.1rem);
+
+    cursor:pointer;
+
+    background:
+    linear-gradient(
+    145deg,
+    rgba(255,255,255,.15),
+    rgba(255,255,255,.05));
+
+    box-shadow:
+    6px 6px 15px rgba(0,0,0,.4),
+    -2px -2px 6px rgba(255,255,255,.05);
+
+    transition:.15s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+}
+
+button:active{
+    transform:scale(.95);
+}
+
+.operator{
+    background:linear-gradient(145deg,#ff7b00,#ff5100);
+}
+
+.equal{
+    background:linear-gradient(145deg,#00d084,#00a36c);
+}
+
+.special{
+    background:linear-gradient(145deg,#ff3c6a,#d9004c);
+}
+
+.scientific{
+    background:linear-gradient(145deg,#6d28d9,#4c1d95);
+}
+
+/* TABLET */
+@media(max-width:768px){
+
+    .calculator{
+        width:min(100%,420px);
+        padding:18px;
+    }
+
+    button{
+        height:58px;
+    }
+}
+
+/* MOBILE */
+@media(max-width:480px){
+
+    body{
+        align-items:flex-start;
+        padding:15px;
+    }
+
+    .calculator{
+        width:100%;
+        padding:15px;
+        border-radius:24px;
+    }
+
+    #display{
+        height:70px;
+        font-size:1.4rem;
+    }
+
+    .keys{
+        gap:8px;
+    }
+
+    button{
+        height:52px;
+        font-size:.95rem;
+        border-radius:12px;
+    }
+}
+
+/* SMALL PHONES */
+@media(max-width:360px){
+
+    .calculator{
+        padding:12px;
+    }
+
+    button{
+        height:46px;
+        font-size:.85rem;
+    }
+
+    #display{
+        font-size:1.2rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="scene">
+    <div class="calculator" id="calc">
+
+        <div class="glow"></div>
+
+        <div class="display-box">
+            <div class="history" id="history"></div>
+            <input id="display" readonly>
+        </div>
+
+        <div class="keys">
+
+            <button class="scientific" onclick="press('Math.sin(')">sin</button>
+            <button class="scientific" onclick="press('Math.cos(')">cos</button>
+            <button class="scientific" onclick="press('Math.tan(')">tan</button>
+            <button class="special" onclick="clearDisplay()">AC</button>
+
+            <button class="scientific" onclick="press('Math.sqrt(')">√</button>
+            <button class="scientific" onclick="press('3.1415926535')">π</button>
+            <button class="special" onclick="backspace()">DEL</button>
+            <button class="operator" onclick="press('/')">÷</button>
+
+            <button onclick="press('7')">7</button>
+            <button onclick="press('8')">8</button>
+            <button onclick="press('9')">9</button>
+            <button class="operator" onclick="press('*')">×</button>
+
+            <button onclick="press('4')">4</button>
+            <button onclick="press('5')">5</button>
+            <button onclick="press('6')">6</button>
+            <button class="operator" onclick="press('-')">−</button>
+
+            <button onclick="press('1')">1</button>
+            <button onclick="press('2')">2</button>
+            <button onclick="press('3')">3</button>
+            <button class="operator" onclick="press('+')">+</button>
+
+            <button onclick="press('0')">0</button>
+            <button onclick="press('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+            <button class="operator" onclick="press('%')">%</button>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+// PARTICLES
+for(let i=0;i<100;i++){
+    const star=document.createElement("div");
+
+    star.className="star";
+    star.style.left=Math.random()*100+"vw";
+    star.style.top=Math.random()*100+"vh";
+    star.style.animationDelay=Math.random()*3+"s";
+
+    document.body.appendChild(star);
+}
+
+const display=document.getElementById("display");
+const historyBox=document.getElementById("history");
+
+function press(value){
+    display.value += value;
+}
+
+function clearDisplay(){
+    display.value="";
+    historyBox.textContent="";
+}
+
+function backspace(){
+    display.value=display.value.slice(0,-1);
+}
+
+function calculate(){
+    try{
+        const expression=display.value;
+        const result=eval(expression);
+
+        historyBox.textContent=
+            expression + " = " + result;
+
+        display.value=result;
+    }
+    catch{
+        display.value="Error";
+    }
+}
+
+// Keyboard Support
+document.addEventListener("keydown",(e)=>{
+
+    const key=e.key;
+
+    if(
+        (key>='0'&&key<='9') ||
+        ['+','-','*','/','.','%','(',')']
+        .includes(key)
+    ){
+        display.value += key;
+    }
+
+    if(key==="Enter") calculate();
+    if(key==="Backspace") backspace();
+    if(key==="Escape") clearDisplay();
+});
+
+// Desktop 3D Tilt Only
+const calc=document.getElementById("calc");
+
+if(window.innerWidth > 768){
+
+    document.addEventListener("mousemove",(e)=>{
+
+        const x=
+        (window.innerWidth/2-e.clientX)/25;
+
+        const y=
+        (window.innerHeight/2-e.clientY)/25;
+
+        calc.style.transform=
+        `rotateY(${-x}deg) rotateX(${y}deg)`;
+    });
+
+    document.addEventListener("mouseleave",()=>{
+        calc.style.transform=
+        "rotateX(0deg) rotateY(0deg)";
+    });
+}
+</script>
+
+</body>
+</html>
